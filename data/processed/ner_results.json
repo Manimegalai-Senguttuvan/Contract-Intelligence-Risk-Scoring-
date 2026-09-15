@@ -1,0 +1,82 @@
+{
+    "contract_information": {
+        "party_1": "ABC Technologies Pvt Ltd",
+        "party_2": "XYZ Solutions Ltd.",
+        "starting_date": "January 15, 2026",
+        "ending_date": "December 31, 2027",
+        "contract_value": "$50,000",
+        "jurisdiction": "Hyderabad, India",
+        "contract_duration": "Approximately 1 year 11 months",
+        "termination": "ABC Technologies Pvt Ltd shall provide software development services to XYZ Solutions Ltd.\n\nThe parties agree that either party may terminate this Agreement by providing thirty days written notice.",
+        "notice_period": "30 days",
+        "service": "software development services"
+    },
+    "entities": [
+        {
+            "text": "ABC Technologies Pvt Ltd",
+            "label": "ORG",
+            "start": 39,
+            "end": 63
+        },
+        {
+            "text": "XYZ Solutions Ltd.",
+            "label": "ORG",
+            "start": 68,
+            "end": 86
+        },
+        {
+            "text": "January 15, 2026",
+            "label": "DATE",
+            "start": 120,
+            "end": 136
+        },
+        {
+            "text": "50,000",
+            "label": "MONEY",
+            "start": 168,
+            "end": 174
+        },
+        {
+            "text": "Hyderabad",
+            "label": "GPE",
+            "start": 218,
+            "end": 227
+        },
+        {
+            "text": "India",
+            "label": "GPE",
+            "start": 229,
+            "end": 234
+        },
+        {
+            "text": "December 31, 2027",
+            "label": "DATE",
+            "start": 275,
+            "end": 292
+        },
+        {
+            "text": "ABC Technologies Pvt Ltd",
+            "label": "ORG",
+            "start": 295,
+            "end": 319
+        },
+        {
+            "text": "XYZ Solutions Ltd.",
+            "label": "ORG",
+            "start": 367,
+            "end": 385
+        },
+        {
+            "text": "Agreement",
+            "label": "PRODUCT",
+            "start": 442,
+            "end": 451
+        },
+        {
+            "text": "thirty days",
+            "label": "DATE",
+            "start": 465,
+            "end": 476
+        }
+    ]
+}

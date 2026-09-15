@@ -1,0 +1,13 @@
+This Agreement is entered into between ABC Technologies Pvt Ltd and XYZ Solutions Ltd.
+
+The agreement is effective from January 15, 2026.
+
+The total contract value is $50,000.
+
+The agreement is governed by the laws of Hyderabad, India.
+
+The contract shall remain valid until December 31, 2027.
+
+ABC Technologies Pvt Ltd shall provide software development services to XYZ Solutions Ltd.
+
+The parties agree that either party may terminate this Agreement by providing thirty days written notice.
