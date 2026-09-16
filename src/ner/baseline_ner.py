@@ -111,16 +111,15 @@ if end_match:
 # FIND CONTRACT VALUE
 # --------------------------------------------------
 
-money_pattern = r"(\$[\d,]+|₹[\d,]+)"
-
-money_match = re.search(
-    money_pattern,
-    text
-)
+# Extract contract value specifically after "contract value"
+money_pattern = r"contract\s+value\s+is\s+(\$\s?[\d,]+(?:\.\d+)?)"
+money_match = re.search(money_pattern, text, re.IGNORECASE)
 
 if money_match:
     contract_info["contract_value"] = money_match.group(1)
-
+else:
+    contract_info["contract_value"] = "Not found"
+    
 # --------------------------------------------------
 # FIND JURISDICTION
 # --------------------------------------------------
