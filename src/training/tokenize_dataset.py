@@ -19,7 +19,7 @@ OUTPUT_FOLDER = PROJECT_ROOT / "dataset" / "tokenized"
 # Model / Tokenizer
 # --------------------------------------------------
 
-MODEL_NAME = "roberta-base"
+MODEL_NAME = "nlpaueb/legal-bert-base-uncased"
 
 MAX_LENGTH = 256
 
