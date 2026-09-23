@@ -1,110 +1,171 @@
 import json
 from pathlib import Path
 
-from datasets import Dataset
+from datasets import Dataset, Sequence, Value
 from transformers import AutoTokenizer
 
-
-# --------------------------------------------------
-# Paths
-# --------------------------------------------------
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATASET_FOLDER = PROJECT_ROOT / "dataset" / "processed"
 OUTPUT_FOLDER = PROJECT_ROOT / "dataset" / "tokenized"
 
-
-# --------------------------------------------------
-# Model / Tokenizer
-# --------------------------------------------------
-
-MODEL_NAME = "nlpaueb/legal-bert-base-uncased"
+MODEL_NAME = "saibo/legal-roberta-base"
 
 MAX_LENGTH = 256
 
 
-# --------------------------------------------------
-# Load JSON file
-# --------------------------------------------------
-
 def load_json(file_path):
+
     with open(file_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-# --------------------------------------------------
-# Main
-# --------------------------------------------------
+def convert_labels(example):
+
+    # Convert integer labels to float
+    # Required for multi-label classification
+    example["labels"] = [
+        float(value)
+        for value in example["labels"]
+    ]
+
+    return example
+
 
 def main():
 
-    print("Project folder:")
+    print("=" * 60)
+    print("Tokenizing CUAD Multi-Label Dataset")
+    print("=" * 60)
+
+    print("\nProject folder:")
     print(PROJECT_ROOT)
 
-    print("\nLoading datasets...")
+    # ----------------------------------------
+    # LOAD JSON DATA
+    # ----------------------------------------
 
-    train_data = load_json(DATASET_FOLDER / "train.json")
-    validation_data = load_json(DATASET_FOLDER / "validation.json")
-    test_data = load_json(DATASET_FOLDER / "test.json")
+    print("\nLoading processed datasets...")
+
+    train_data = load_json(
+        DATASET_FOLDER / "train.json"
+    )
+
+    validation_data = load_json(
+        DATASET_FOLDER / "validation.json"
+    )
+
+    test_data = load_json(
+        DATASET_FOLDER / "test.json"
+    )
 
     print("Train examples:", len(train_data))
     print("Validation examples:", len(validation_data))
     print("Test examples:", len(test_data))
 
+    # ----------------------------------------
+    # LOAD LABEL CONFIGURATION
+    # ----------------------------------------
 
-    # --------------------------------------------------
-    # Load labels
-    # --------------------------------------------------
-
-    labels_data = load_json(DATASET_FOLDER / "labels.json")
+    labels_data = load_json(
+        DATASET_FOLDER / "labels.json"
+    )
 
     label2id = labels_data["label2id"]
     id2label = labels_data["id2label"]
 
-    print("\nNumber of labels:", len(label2id))
+    num_labels = len(label2id)
 
+    print("\nNumber of labels:", num_labels)
 
-    # --------------------------------------------------
-    # Convert JSON → Hugging Face Dataset
-    # --------------------------------------------------
+    # ----------------------------------------
+    # CREATE HUGGING FACE DATASETS
+    # ----------------------------------------
 
     train_dataset = Dataset.from_list(train_data)
-    validation_dataset = Dataset.from_list(validation_data)
-    test_dataset = Dataset.from_list(test_data)
 
+    validation_dataset = Dataset.from_list(
+        validation_data
+    )
+
+    test_dataset = Dataset.from_list(
+        test_data
+    )
 
     print("\nHugging Face datasets created.")
 
+# ----------------------------------------
+# CONVERT LABELS TO FLOAT
+# ----------------------------------------
 
-    # --------------------------------------------------
-    # Load tokenizer
-    # --------------------------------------------------
+    print("\nConverting labels to float vectors...")
 
-    print("\nLoading tokenizer:", MODEL_NAME)
+    train_dataset = train_dataset.map(
+        convert_labels
+    )
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    validation_dataset = validation_dataset.map(
+        convert_labels
+    )
+
+    test_dataset = test_dataset.map(
+        convert_labels
+    )
+
+    # Convert labels to float32 vectors
+
+    train_dataset = train_dataset.cast_column(
+        "labels",
+        Sequence(Value("float32"))
+    )
+
+    validation_dataset = validation_dataset.cast_column(
+        "labels",
+        Sequence(Value("float32"))
+    )
+
+    test_dataset = test_dataset.cast_column(
+        "labels",
+        Sequence(Value("float32"))
+    )
+
+    # ----------------------------------------
+    # LOAD TOKENIZER
+    # ----------------------------------------
+
+    print(
+        "\nLoading tokenizer:",
+        MODEL_NAME
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        MODEL_NAME
+    )
 
     print("Tokenizer loaded successfully.")
 
-
-    # --------------------------------------------------
-    # Tokenization function
-    # --------------------------------------------------
+    # ----------------------------------------
+    # TOKENIZATION FUNCTION
+    # ----------------------------------------
 
     def tokenize_function(examples):
 
+        texts = [
+            text if text is not None else ""
+            for text in examples["clause_text"]
+        ]
+
         return tokenizer(
-            examples["clause_text"],
+            texts,
             truncation=True,
             padding="max_length",
             max_length=MAX_LENGTH
         )
 
-
-    # --------------------------------------------------
-    # Tokenize datasets
-    # --------------------------------------------------
+    # ----------------------------------------
+    # TOKENIZE TRAIN
+    # ----------------------------------------
 
     print("\nTokenizing training dataset...")
 
@@ -115,6 +176,9 @@ def main():
 
     print("Training tokenization completed.")
 
+    # ----------------------------------------
+    # TOKENIZE VALIDATION
+    # ----------------------------------------
 
     print("\nTokenizing validation dataset...")
 
@@ -125,6 +189,9 @@ def main():
 
     print("Validation tokenization completed.")
 
+    # ----------------------------------------
+    # TOKENIZE TEST
+    # ----------------------------------------
 
     print("\nTokenizing test dataset...")
 
@@ -135,30 +202,9 @@ def main():
 
     print("Test tokenization completed.")
 
-
-    # --------------------------------------------------
-    # Rename label column
-    # --------------------------------------------------
-
-    train_tokenized = train_tokenized.rename_column(
-        "label",
-        "labels"
-    )
-
-    validation_tokenized = validation_tokenized.rename_column(
-        "label",
-        "labels"
-    )
-
-    test_tokenized = test_tokenized.rename_column(
-        "label",
-        "labels"
-    )
-
-
-    # --------------------------------------------------
-    # Remove unnecessary columns
-    # --------------------------------------------------
+    # ----------------------------------------
+    # REMOVE UNUSED COLUMNS
+    # ----------------------------------------
 
     columns_to_remove = [
         "contract_id",
@@ -178,64 +224,74 @@ def main():
         columns_to_remove
     )
 
+    # ----------------------------------------
+    # SET PYTORCH FORMAT
+    # ----------------------------------------
 
-    # --------------------------------------------------
-    # Set PyTorch format
-    # --------------------------------------------------
+    train_tokenized.set_format(
+        type="torch"
+    )
 
-    train_tokenized.set_format("torch")
+    validation_tokenized.set_format(
+        type="torch"
+    )
 
-    validation_tokenized.set_format("torch")
+    test_tokenized.set_format(
+        type="torch"
+    )
 
-    test_tokenized.set_format("torch")
-
-
-    # --------------------------------------------------
-    # Create output folder
-    # --------------------------------------------------
+    # ----------------------------------------
+    # CREATE OUTPUT FOLDER
+    # ----------------------------------------
 
     OUTPUT_FOLDER.mkdir(
         parents=True,
         exist_ok=True
     )
 
-
-    # --------------------------------------------------
-    # Save tokenized datasets
-    # --------------------------------------------------
+    # ----------------------------------------
+    # SAVE DATASETS
+    # ----------------------------------------
 
     print("\nSaving tokenized datasets...")
 
     train_tokenized.save_to_disk(
-        str(OUTPUT_FOLDER / "train")
+        str(
+            OUTPUT_FOLDER / "train"
+        )
     )
 
     validation_tokenized.save_to_disk(
-        str(OUTPUT_FOLDER / "validation")
+        str(
+            OUTPUT_FOLDER / "validation"
+        )
     )
 
     test_tokenized.save_to_disk(
-        str(OUTPUT_FOLDER / "test")
+        str(
+            OUTPUT_FOLDER / "test"
+        )
     )
 
-
-    # --------------------------------------------------
-    # Save tokenizer
-    # --------------------------------------------------
+    # ----------------------------------------
+    # SAVE TOKENIZER
+    # ----------------------------------------
 
     tokenizer.save_pretrained(
-        str(OUTPUT_FOLDER / "tokenizer")
+        str(
+            OUTPUT_FOLDER / "tokenizer"
+        )
     )
 
-
-    # --------------------------------------------------
-    # Save model configuration
-    # --------------------------------------------------
+    # ----------------------------------------
+    # SAVE CONFIG
+    # ----------------------------------------
 
     config = {
         "model_name": MODEL_NAME,
         "max_length": MAX_LENGTH,
-        "num_labels": len(label2id),
+        "num_labels": num_labels,
+        "problem_type": "multi_label_classification",
         "label2id": label2id,
         "id2label": id2label
     }
@@ -253,14 +309,13 @@ def main():
             ensure_ascii=False
         )
 
+    # ----------------------------------------
+    # FINAL CHECK
+    # ----------------------------------------
 
-    # --------------------------------------------------
-    # Display sample
-    # --------------------------------------------------
-
-    print("\n----------------------------------------")
+    print("\n" + "=" * 60)
     print("Tokenization completed successfully!")
-    print("----------------------------------------")
+    print("=" * 60)
 
     print("\nTrain dataset:")
     print(train_tokenized)
@@ -271,19 +326,20 @@ def main():
     print("\nTest dataset:")
     print(test_tokenized)
 
-    print("\nSample tokenized data:")
+    print("\nSample labels:")
 
     print(
-        train_tokenized[0]
+        train_tokenized[0]["labels"]
+    )
+
+    print(
+        "Number of labels:",
+        len(train_tokenized[0]["labels"])
     )
 
     print("\nSaved to:")
     print(OUTPUT_FOLDER)
 
-
-# --------------------------------------------------
-# Run
-# --------------------------------------------------
 
 if __name__ == "__main__":
     main()

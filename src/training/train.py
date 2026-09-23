@@ -9,12 +9,13 @@ from transformers import (
     Trainer,
 )
 
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 TOKENIZED_FOLDER = PROJECT_ROOT / "dataset" / "tokenized"
-MODEL_FOLDER = PROJECT_ROOT / "models" / "legal_bert_clause_classifier"
+MODEL_FOLDER = PROJECT_ROOT / "models" / "legal_roberta_clause_classifier"
 
-MODEL_NAME = "nlpaueb/legal-bert-base-uncased"
+MODEL_NAME = "saibo/legal-roberta-base"
 
 BATCH_SIZE = 4
 GRADIENT_ACCUMULATION_STEPS = 8
@@ -22,15 +23,18 @@ EPOCHS = 3
 LEARNING_RATE = 2e-5
 
 
-
 def main():
 
     print("=" * 60)
-    print("Legal-BERT Clause Classification Training")
+    print("Legal-RoBERTa Multi-Label Clause Classification Training")
     print("=" * 60)
 
     print("\nProject folder:")
     print(PROJECT_ROOT)
+
+    # -------------------------------------------------
+    # LOAD TOKENIZED DATASETS
+    # -------------------------------------------------
 
     print("\nLoading tokenized datasets...")
 
@@ -50,6 +54,31 @@ def main():
     print("Validation:", len(validation_dataset))
     print("Test:", len(test_dataset))
 
+    # -------------------------------------------------
+    # CHECK LABEL FORMAT
+    # -------------------------------------------------
+
+    print("\nChecking label format...")
+
+    print(
+        "Label type:",
+        train_dataset.features["labels"]
+    )
+
+    print(
+        "Number of labels in first sample:",
+        len(train_dataset[0]["labels"])
+    )
+
+    print(
+        "Label dtype:",
+        train_dataset[0]["labels"].dtype
+    )
+
+    # -------------------------------------------------
+    # LOAD LABEL CONFIGURATION
+    # -------------------------------------------------
+
     print("\nLoading label configuration...")
 
     with open(
@@ -57,9 +86,11 @@ def main():
         "r",
         encoding="utf-8"
     ) as f:
+
         config = json.load(f)
 
     label2id = config["label2id"]
+
     id2label = {
         int(key): value
         for key, value in config["id2label"].items()
@@ -69,13 +100,23 @@ def main():
 
     print("Number of labels:", num_labels)
 
-    print("\nLoading Legal-BERT model...")
+    # -------------------------------------------------
+    # LOAD LEGAL-ROBERTA MODEL
+    # -------------------------------------------------
+
+    print("\nLoading Legal-RoBERTa model...")
 
     model = AutoModelForSequenceClassification.from_pretrained(
+
         MODEL_NAME,
+
         num_labels=num_labels,
+
         label2id=label2id,
-        id2label=id2label
+
+        id2label=id2label,
+
+        problem_type="multi_label_classification"
     )
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -83,50 +124,87 @@ def main():
     print("Training device:", device)
 
     if torch.cuda.is_available():
-        print("GPU:", torch.cuda.get_device_name(0))
+
+        print(
+            "GPU:",
+            torch.cuda.get_device_name(0)
+        )
+
+    # -------------------------------------------------
+    # TRAINING ARGUMENTS
+    # -------------------------------------------------
 
     print("\nCreating training arguments...")
 
     training_args = TrainingArguments(
-    output_dir=str(MODEL_FOLDER / "checkpoints"),
 
-    num_train_epochs=EPOCHS,
+        output_dir=str(
+            MODEL_FOLDER / "checkpoints"
+        ),
 
-    per_device_train_batch_size=BATCH_SIZE,
-    per_device_eval_batch_size=BATCH_SIZE,
+        num_train_epochs=EPOCHS,
 
-    gradient_accumulation_steps=GRADIENT_ACCUMULATION_STEPS,
+        per_device_train_batch_size=BATCH_SIZE,
 
-    learning_rate=LEARNING_RATE,
+        per_device_eval_batch_size=BATCH_SIZE,
 
-    fp16=torch.cuda.is_available(),
+        gradient_accumulation_steps=GRADIENT_ACCUMULATION_STEPS,
 
-    eval_strategy="epoch",
-    save_strategy="epoch",
+        learning_rate=LEARNING_RATE,
 
-    logging_steps=50,
+        fp16=torch.cuda.is_available(),
 
-    load_best_model_at_end=True,
+        eval_strategy="epoch",
 
-    report_to="none",
+        save_strategy="epoch",
 
-    save_total_limit=2
-)
+        logging_steps=50,
+
+        load_best_model_at_end=True,
+
+        metric_for_best_model="eval_loss",
+
+        greater_is_better=False,
+
+        report_to="none",
+
+        save_total_limit=2,
+
+        remove_unused_columns=False
+    )
+
+    # -------------------------------------------------
+    # CREATE TRAINER
+    # -------------------------------------------------
 
     print("\nCreating Trainer...")
 
     trainer = Trainer(
+
         model=model,
+
         args=training_args,
+
         train_dataset=train_dataset,
+
         eval_dataset=validation_dataset
     )
 
+    # -------------------------------------------------
+    # START TRAINING
+    # -------------------------------------------------
+
     print("\n" + "=" * 60)
+
     print("Starting training...")
+
     print("=" * 60)
 
-    trainer.train(resume_from_checkpoint=True)
+    trainer.train()
+
+    # -------------------------------------------------
+    # SAVE MODEL
+    # -------------------------------------------------
 
     print("\nTraining completed!")
 
@@ -142,7 +220,12 @@ def main():
     )
 
     print("\nModel saved to:")
+
     print(MODEL_FOLDER)
+
+    # -------------------------------------------------
+    # EVALUATE
+    # -------------------------------------------------
 
     print("\nEvaluating on test dataset...")
 
@@ -153,12 +236,20 @@ def main():
     print("\nTest results:")
 
     for key, value in results.items():
-        print(f"{key}: {value}")
+
+        print(
+            f"{key}: {value}"
+        )
 
     print("\n" + "=" * 60)
-    print("Training pipeline completed successfully!")
+
+    print(
+        "Training pipeline completed successfully!"
+    )
+
     print("=" * 60)
 
 
 if __name__ == "__main__":
+
     main()
