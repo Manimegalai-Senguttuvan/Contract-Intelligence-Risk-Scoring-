@@ -1,0 +1,15 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+.venv
+venv
+.env
+
+dataset/extracted
+dataset/tokenized
+notebooks
+
+output
+
+models/*/checkpoints
