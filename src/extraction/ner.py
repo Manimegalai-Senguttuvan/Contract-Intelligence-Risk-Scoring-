@@ -108,35 +108,37 @@ def extract_contract_information(text: str) -> Dict[str, Any]:
     # --------------------------------------------------
     # 2. FIND PARTIES / ORGANIZATIONS
     # --------------------------------------------------
-    # First: Check preamble / agreement between pattern
-    between_match = re.search(
-        r"(?:by and between|between)\s+"
-        r"([A-Z0-9][A-Za-z0-9\s,\.\-–—]+?)\s*(?:\([^\)]+\)|,\s*(?:a|an)\s+[A-Za-z\s]+)?\s+"
-        r"(?:and|with)\s+([A-Z0-9][A-Za-z0-9\s,\.\-–—]+?)(?:\s*\([^\)]+\)|\s*,|\s*\.|\s+dated|\s+collectively)",
-        text,
-        re.IGNORECASE
-    )
-    if between_match:
-        p1 = re.sub(r'\s+', ' ', between_match.group(1)).strip(" ,.\n\t")
-        p2 = re.sub(r'\s+', ' ', between_match.group(2)).strip(" ,.\n\t")
-        if len(p1) > 2 and len(p1) < 100:
-            contract_info["party_1"] = p1
-        if len(p2) > 2 and len(p2) < 100:
-            contract_info["party_2"] = p2
-
-    # Fallback to SpaCy ORG and PERSON entities
-    if not contract_info["party_1"] or not contract_info["party_2"]:
-        candidate_orgs = []
-        for ent in doc.ents:
-            if ent.label_ in ["ORG", "PERSON"]:
-                clean_name = ent.text.strip(" ,.\n\t")
-                if len(clean_name) > 2 and clean_name not in candidate_orgs and "\n" not in clean_name:
+    # Primary: Extract distinct organizations / persons via SpaCy
+    candidate_orgs = []
+    ignored_entities = {"agreement", "contract", "parties", "party", "client", "provider", "vendor", "customer", "contractor"}
+    for ent in doc.ents:
+        if ent.label_ in ["ORG", "PERSON"]:
+            clean_name = ent.text.strip(" ,.\n\t\"'")
+            if len(clean_name) > 2 and clean_name not in candidate_orgs and "\n" not in clean_name:
+                if clean_name.lower() not in ignored_entities:
                     candidate_orgs.append(clean_name)
 
-        if not contract_info["party_1"] and len(candidate_orgs) >= 1:
-            contract_info["party_1"] = candidate_orgs[0]
-        if not contract_info["party_2"] and len(candidate_orgs) >= 2:
-            contract_info["party_2"] = candidate_orgs[1]
+    if len(candidate_orgs) >= 1:
+        contract_info["party_1"] = candidate_orgs[0]
+    if len(candidate_orgs) >= 2:
+        contract_info["party_2"] = candidate_orgs[1]
+
+    # Fallback to preamble regex if either party is still missing
+    if not contract_info["party_1"] or not contract_info["party_2"]:
+        between_match = re.search(
+            r"(?:by and between|between)\s+"
+            r"([A-Z0-9][A-Za-z0-9\s,\.\-–—]+?)\s*(?:\([^\)]+\)|,\s*(?:a|an)\s+[A-Za-z\s]+)?\s+"
+            r"and\s+([A-Z0-9][A-Za-z0-9\s,\.\-–—]+?)(?:\s*\([^\)]+\)|\s*,|\s*\.|\s+dated|\s+collectively)",
+            text,
+            re.IGNORECASE
+        )
+        if between_match:
+            p1 = re.sub(r'\s+', ' ', between_match.group(1)).strip(" ,.\n\t\"'")
+            p2 = re.sub(r'\s+', ' ', between_match.group(2)).strip(" ,.\n\t\"'")
+            if not contract_info["party_1"] and len(p1) > 2:
+                contract_info["party_1"] = p1
+            if not contract_info["party_2"] and len(p2) > 2:
+                contract_info["party_2"] = p2
 
     # --------------------------------------------------
     # 3. FIND STARTING / EFFECTIVE DATE

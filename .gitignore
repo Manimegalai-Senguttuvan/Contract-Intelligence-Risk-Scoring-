@@ -3,6 +3,7 @@ __pycache__/
 
 venv/
 .venv/
+.venv-roberta/
 
 # Unwanted training checkpoints and optimizer states
 checkpoints/
@@ -11,6 +12,7 @@ models/*/checkpoints/
 *.pt
 *.pth
 
+temp_prepare.txt
 .env
 .vscode/
 .DS_Store
