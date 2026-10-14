@@ -1,0 +1,277 @@
+{
+  "info": {
+    "_postman_id": "zaalima-contract-intelligence-v1",
+    "name": "Zaalima Contract Intelligence API",
+    "description": "Comprehensive Postman test collection for Zaalima Contract Intelligence Platform: OCR, SpaCy NER, Legal-RoBERTa clause detection, and legal risk scoring.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. System Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Service is healthy\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"healthy\");",
+              "    pm.expect(jsonData.components).to.be.an(\"object\");",
+              "    pm.expect(jsonData.components.ocr).to.be.an(\"object\");",
+              "    pm.expect(jsonData.components.spacy_ner.available).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        },
+        "description": "Checks system operational status for OCR, SpaCy, and PyTorch model."
+      }
+    },
+    {
+      "name": "2. Root API Info",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"API status is online\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"online\");",
+              "    pm.expect(jsonData.version).to.eql(\"1.0.0\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "description": "Returns API metadata and documentation links."
+      }
+    },
+    {
+      "name": "3. Get Sample Contract",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Contains sample agreement text\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.sample_text).to.be.a(\"string\");",
+              "    pm.expect(jsonData.sample_text.length).to.be.above(100);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/contract/sample",
+          "host": ["{{base_url}}"],
+          "path": ["contract", "sample"]
+        },
+        "description": "Retrieves realistic commercial sample contract text."
+      }
+    },
+    {
+      "name": "4. Analyze Contract (Raw Text)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Complete contract analysis returned\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"success\");",
+              "    pm.expect(jsonData.contract_information).to.be.an(\"object\");",
+              "    pm.expect(jsonData.contract_information.party_1).to.include(\"ABC Technologies\");",
+              "    pm.expect(jsonData.contract_information.party_2).to.include(\"XYZ Solutions\");",
+              "    pm.expect(jsonData.risk_analysis).to.be.an(\"object\");",
+              "    pm.expect(jsonData.risk_analysis.risk_score).to.be.within(0, 100);",
+              "    pm.expect(jsonData.clauses).to.be.an(\"array\");",
+              "    pm.expect(jsonData.entities).to.be.an(\"array\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"This Agreement is entered into on January 15, 2026, by and between ABC Technologies Pvt Ltd (\\\"Client\\\") and XYZ Solutions Ltd (\\\"Provider\\\"). Provider agrees to provide cloud infrastructure services to Client. The contract value is $50,000 and valid until December 31, 2027. Either party may terminate this agreement for convenience by providing thirty days written notice. In no event shall either party's aggregate liability exceed the total fees paid. This agreement shall be governed by the laws of California.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contract/analyze-text",
+          "host": ["{{base_url}}"],
+          "path": ["contract", "analyze-text"]
+        },
+        "description": "Runs full pipeline (NER, CUAD clause detection, Risk Scoring) on raw contract text."
+      }
+    },
+    {
+      "name": "5. Standalone NER Extraction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"NER entities and metadata identified\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"success\");",
+              "    pm.expect(jsonData.entities_count).to.be.above(0);",
+              "    pm.expect(jsonData.contract_information.contract_value).to.eql(\"$50,000\");",
+              "    pm.expect(jsonData.contract_information.jurisdiction).to.eql(\"California\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"This Agreement is entered into on January 15, 2026, by and between ABC Technologies Pvt Ltd and XYZ Solutions Ltd. Total contract value is $50,000. Governed by the laws of California.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contract/ner",
+          "host": ["{{base_url}}"],
+          "path": ["contract", "ner"]
+        },
+        "description": "Extracts named entities and contract metadata using SpaCy."
+      }
+    },
+    {
+      "name": "6. Standalone Legal Risk Assessment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"High risk score computed for risky covenants\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"success\");",
+              "    pm.expect(jsonData.risk_analysis.risk_score).to.be.above(50);",
+              "    pm.expect(jsonData.risk_analysis.risk_level).to.eql(\"High\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Provider agrees to refrain from engaging in any business that competes with Client for 5 years. Client may terminate for convenience with 5 days prior written notice. Provider agrees to uncapped liability and liability under this agreement shall be unlimited. Pre-agreed liquidated damages of $1,000,000 shall apply.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/contract/risk",
+          "host": ["{{base_url}}"],
+          "path": ["contract", "risk"]
+        },
+        "description": "Calculates risk score and lists high/medium/low risk factors."
+      }
+    },
+    {
+      "name": "7. Legacy Upload Endpoint",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Upload receipt confirmed\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"File received successfully\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "description": "Contract file to upload",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/contract/upload",
+          "host": ["{{base_url}}"],
+          "path": ["contract", "upload"]
+        },
+        "description": "Validates file upload format."
+      }
+    }
+  ]
+}

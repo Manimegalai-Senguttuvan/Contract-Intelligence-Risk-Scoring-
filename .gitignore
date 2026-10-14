@@ -4,13 +4,16 @@ __pycache__/
 venv/
 .venv/
 
-dataset/raw/
-dataset/data.zip
-dataset/extracted/
-dataset/tokenized/
-dataset/processed/
+# Training and model checkpoints
+checkpoints/
+**/checkpoints/**
+models/*/checkpoints/
 
-models/
+# Binary model weights exceeding GitHub 100MB limit
+*.safetensors
+*.pt
+*.bin
+
 output/
 
 .env

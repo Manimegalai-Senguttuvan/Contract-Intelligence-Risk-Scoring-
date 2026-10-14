@@ -7,3 +7,9 @@ accelerate
 sentencepiece
 fastapi
 uvicorn[standard]
+python-multipart
+pdf2image
+pytesseract
+pillow
+python-docx
+spacy
