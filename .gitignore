@@ -4,17 +4,12 @@ __pycache__/
 venv/
 .venv/
 
-# Training and model checkpoints
+# Unwanted training checkpoints and optimizer states
 checkpoints/
 **/checkpoints/**
 models/*/checkpoints/
-
-# Binary model weights exceeding GitHub 100MB limit
-*.safetensors
 *.pt
-*.bin
-
-output/
+*.pth
 
 .env
 .vscode/
