@@ -1,0 +1,27 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement ("Agreement") is entered into as of January 15, 2026, by and between Apex Cloud Systems Pvt Ltd ("Provider") and Orion Retail Enterprises Ltd ("Client").
+
+1. SCOPE OF SERVICES
+Provider shall deliver enterprise cloud infrastructure management, automated data backup, and software maintenance services to Client as described in each Statement of Work.
+
+2. TERM AND DURATION
+This Agreement shall commence on January 15, 2026 and shall remain in full force and effect until December 31, 2027, unless terminated earlier in accordance with Section 5.
+
+3. CONTRACT VALUE AND PAYMENT
+The total contract value under this Agreement is $120,000, payable in quarterly installments of $15,000 within thirty (30) days of invoice receipt.
+
+4. CAP ON LIABILITY
+In no event shall either party's aggregate cumulative liability arising out of or related to this Agreement exceed the total fees actually paid by Client to Provider during the twelve (12) months immediately preceding the claim. Neither party shall be liable for indirect, incidental, or consequential damages.
+
+5. TERMINATION AND NOTICE PERIOD
+Either party may terminate this Agreement without cause by providing sixty (60) days prior written notice to the other party. Upon termination, Client shall pay only for services satisfactorily rendered prior to the effective date of termination.
+
+6. WARRANTY DURATION
+Provider warrants that all services shall conform to industry standards for a warranty period of ninety (90) days following delivery.
+
+7. GOVERNING LAW AND JURISDICTION
+This Agreement shall be governed by and construed in accordance with the laws of the State of California, without regard to conflict of law principles.
+
+8. SIGNATURES
+Signed on behalf of Apex Cloud Systems Pvt Ltd and Orion Retail Enterprises Ltd.

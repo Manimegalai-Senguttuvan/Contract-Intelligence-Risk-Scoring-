@@ -13,6 +13,8 @@ models/*/checkpoints/
 *.pth
 
 temp_prepare.txt
+*.log
+python-imports.txt
 .env
 .vscode/
 .DS_Store
